@@ -28,3 +28,13 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Item rules (status, savings total, form validation) live as pure functions in `src/lib/items.ts`, tested in `src/test/items.test.ts`. Why: the dashboard, list and detail pages must agree.
+- Data access goes through `src/lib/items-queries.ts` using the browser client; row-level security scopes every row to its owner. Why: no server function is needed for per-user CRUD.
+- The database sets `wait_until` and `decided_at` and blocks deciding before the wait ends (triggers on `items`); the client never decides these. Why: the browser clock is untrusted.
+- "Ready to decide" is derived from `status` + `wait_until` at read time, never stored. Why: it changes with time alone.
+- Signed-in pages live under `src/routes/_authenticated/` (client-only gate redirecting to `/login`); sign-in pages are `/login` and `/register`. Why: the owner named these paths.
+- `src/routes/__root.tsx` holds the only auth state listener. Why: extra listeners thrash the router and cache.
+- Colors come from tokens in `src/styles.css`, including `status-*` and `status-*-ink` pairs. Why: one place to tune the palette.
